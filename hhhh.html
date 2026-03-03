@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>田中太郎のあまりにも長過ぎるホームページ</title>
+
+  <!-- Fonts (optional-ish) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg0:#060015;
+      --bg1:#001a1a;
+      --hot:#ff00cc;
+      --toxic:#00ffcc;
+      --warn:#ffd500;
+      --blood:#ff2a2a;
+      --paper:#f7f4ff;
+    }
+
+    /* Intentionally cursed base */
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: radial-gradient(1200px 800px at 30% 30%, #1b005a 0%, var(--bg0) 45%, #000 100%);
+      color: #fff;
+      overflow-x: hidden;
+      font-family: "Zen Kaku Gothic New", system-ui, -apple-system, "Segoe UI", sans-serif;
+      cursor: crosshair;
+    }
+
+    /* Fullscreen canvas */
+    #bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      display: block;
+      background: linear-gradient(180deg, rgba(0,0,0,.7), rgba(0,0,0,.2));
+    }
+
+    /* Scanlines + noise for extra pain */
+    .vhs {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255,255,255,0.035) 0px,
+          rgba(255,255,255,0.035) 1px,
+          rgba(0,0,0,0) 3px,
+          rgba(0,0,0,0) 6px
+        );
+      mix-blend-mode: overlay;
+      opacity: .35;
+      filter: contrast(1.1) saturate(1.2);
+    }
+
+    .noise {
+      pointer-events: none;
+      position: fixed;
+      inset: -40px;
+      z-index: 7;
+      opacity: .10;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+      background-size: 260px 260px;
+      mix-blend-mode: overlay;
+      animation: jitter 0.9s steps(2) infinite;
+    }
+
+    @keyframes jitter {
+      0% { transform: translate(0,0) }
+      25% { transform: translate(-8px, 3px) }
+      50% { transform: translate(5px, -6px) }
+      75% { transform: translate(-3px, -4px) }
+      100% { transform: translate(0,0) }
+    }
+
+    /* Sticky cursed header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      padding: 10px 12px;
+      background: linear-gradient(90deg, rgba(255,0,204,.25), rgba(0,255,204,.18), rgba(255,213,0,.2));
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid rgba(255,255,255,.15);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .badge {
+      font-family: "DotGothic16", monospace;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px dashed rgba(255,255,255,.5);
+      background: rgba(0,0,0,.35);
+      letter-spacing: .08em;
+      transform: rotate(-1deg);
+      text-shadow: 0 0 8px rgba(255,0,204,.6);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .marquee {
+      flex: 1;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 10px;
+      background: rgba(0,0,0,.25);
+      position: relative;
+      height: 30px;
+    }
+    .marquee > div {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      white-space: nowrap;
+      font-weight: 900;
+      letter-spacing: .08em;
+      color: var(--warn);
+      text-shadow: 0 0 14px rgba(255,213,0,.8), 0 0 30px rgba(255,0,204,.4);
+      will-change: transform;
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      padding: 18px 12px 240px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* Title block */
+    .hero {
+      border-radius: 18px;
+      padding: 18px 16px;
+      background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.2));
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow:
+        0 0 0 1px rgba(0,255,204,.10) inset,
+        0 18px 60px rgba(0,0,0,.45);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero h1{
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3.5vw, 44px);
+      line-height: 1.1;
+      letter-spacing: .02em;
+      text-shadow:
+        -2px 0 rgba(255,0,204,.55),
+        2px 0 rgba(0,255,204,.45),
+        0 0 26px rgba(255,255,255,.15);
+    }
+
+    .hero p{
+      margin: 0;
+      opacity: .92;
+      line-height: 1.7;
+    }
+
+    .hero .sub {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.35);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+      transition: transform .1s ease, filter .2s ease;
+      position: relative;
+      user-select: none;
+    }
+
+    .btn:hover { transform: translateY(-1px) rotate(-.4deg); filter: saturate(1.4); }
+    .btn:active { transform: translateY(2px) rotate(1.2deg) scale(.98); }
+
+    /* Intentionally awful focus ring */
+    .btn:focus { outline: 3px dotted var(--blood); outline-offset: 2px; }
+
+    /* Cursed content sections */
+    section {
+      margin-top: 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.28);
+      padding: 14px 12px;
+      box-shadow: 0 18px 60px rgba(0,0,0,.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    section h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-family: "DotGothic16", monospace;
+      color: var(--toxic);
+      text-shadow: 0 0 14px rgba(0,255,204,.55);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 10px;
+    }
+
+    .card {
+      grid-column: span 6;
+      border-radius: 16px;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.20));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card.small { grid-column: span 4; }
+    .card.wide { grid-column: span 12; }
+
+    .card .label {
+      font-size: 12px;
+      opacity: .9;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--warn);
+      font-weight: 900;
+      margin-bottom: 6px;
+      text-shadow: 0 0 14px rgba(255,213,0,.45);
+    }
+
+    .card .content{
+      font-size: 14px;
+      line-height: 1.7;
+      opacity: .95;
+    }
+
+    /* Fake “meaningless images” */
+    .imgRow{
+      display:flex;
+      gap:10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .mysteryImg{
+      width: 140px;
+      height: 92px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.18);
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,0,204,.9), rgba(255,0,204,0) 55%),
+        radial-gradient(circle at 70% 60%, rgba(0,255,204,.9), rgba(0,255,204,0) 58%),
+        radial-gradient(circle at 55% 40%, rgba(255,213,0,.85), rgba(255,213,0,0) 48%),
+        linear-gradient(135deg, rgba(255,255,255,.12), rgba(0,0,0,.35));
+      box-shadow: 0 16px 30px rgba(0,0,0,.4);
+      position: relative;
+      overflow: hidden;
+      flex: 0 0 auto;
+    }
+
+    .mysteryImg::after{
+      content:"意味不明";
+      position:absolute;
+      bottom: 8px;
+      right: 10px;
+      font-family: "DotGothic16", monospace;
+      font-size: 12px;
+      padding: 3px 6px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.55);
+      border: 1px dashed rgba(255,255,255,.35);
+      transform: rotate(-2deg);
+    }
+
+    /* “Worst UX” form */
+    .badForm{
+      display:flex;
+      gap:10px;
+      flex-wrap: wrap;
+      align-items: stretch;
+    }
+    input[type="text"]{
+      flex: 1 1 220px;
+      min-width: 160px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,.2);
+      background: rgba(255,255,255,.06);
+      color: #fff;
+      font-weight: 800;
+      letter-spacing: .04em;
+      filter: drop-shadow(0 12px 20px rgba(0,0,0,.35));
+      transform: skewX(-7deg);
+    }
+    input::placeholder{ color: rgba(255,255,255,.55); }
+
+    /* Cursor trail */
+    .trail {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 8;
+      mix-blend-mode: screen;
+      background: radial-gradient(circle, rgba(255,0,204,.9), rgba(255,0,204,0) 60%);
+      filter: blur(.2px);
+      will-change: transform, opacity;
+    }
+
+    /* Lucky visitor ad */
+    .ad {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      z-index: 10;
+      width: min(320px, calc(100vw - 24px));
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.2);
+      background: linear-gradient(180deg, rgba(0,0,0,.65), rgba(0,0,0,.35));
+      backdrop-filter: blur(8px);
+      box-shadow: 0 18px 80px rgba(0,0,0,.55);
+      overflow: hidden;
+    }
+
+    .adHead {
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap:10px;
+      padding: 10px 12px;
+      background: linear-gradient(90deg, rgba(255,0,204,.35), rgba(0,255,204,.25), rgba(255,213,0,.25));
+      border-bottom: 1px solid rgba(255,255,255,.15);
+      font-weight: 900;
+      letter-spacing: .06em;
+    }
+
+    .adBody {
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .adBody .big {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: .02em;
+      text-shadow: 0 0 18px rgba(255,0,204,.55);
+      margin: 6px 0;
+    }
+
+    .adActions{
+      display:flex;
+      gap:10px;
+      padding: 12px;
+      border-top: 1px solid rgba(255,255,255,.12);
+    }
+    .adActions button{
+      flex:1;
+      border-radius: 14px;
+      padding: 10px 10px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.06);
+      color:#fff;
+      font-weight: 900;
+      letter-spacing: .06em;
+      cursor:pointer;
+      user-select:none;
+    }
+    .adActions button:last-child{
+      background: rgba(255,0,0,.10);
+      border-color: rgba(255,42,42,.35);
+    }
+
+    /* Fake system modal (annoying) */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      display: none;
+      place-items: center;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(5px);
+    }
+    .modal.on { display: grid; }
+
+    .modalBox{
+      width: min(560px, calc(100vw - 24px));
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: linear-gradient(180deg, rgba(0,0,0,.75), rgba(0,0,0,.35));
+      box-shadow: 0 20px 90px rgba(0,0,0,.65);
+      overflow: hidden;
+      position: relative;
+    }
+    .modalBox header{
+      position: relative;
+      top:auto;
+      background: linear-gradient(90deg, rgba(255,42,42,.20), rgba(255,213,0,.18), rgba(0,255,204,.15));
+    }
+    .modalBox .body{
+      padding: 12px;
+      line-height: 1.7;
+      font-size: 14px;
+      opacity: .95;
+    }
+    .modalBox .body code{
+      background: rgba(255,255,255,.08);
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.12);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+    }
+    .modalBox .actions{
+      display:flex;
+      gap: 10px;
+      padding: 12px;
+      border-top: 1px solid rgba(255,255,255,.12);
+    }
+    .modalBox .actions .btn{
+      flex:1;
+    }
+
+    /* Footer that refuses to be normal */
+    footer{
+      margin-top: 14px;
+      opacity: .85;
+      padding: 10px 2px;
+      text-align: center;
+      font-family: "DotGothic16", monospace;
+      letter-spacing: .08em;
+      text-shadow: 0 0 14px rgba(0,255,204,.35);
+    }
+
+    /* Responsive */
+    @media (max-width: 840px){
+      .card { grid-column: span 12; }
+      .card.small { grid-column: span 12; }
+    }
+
+    /* Reduced motion support (so it doesn't nuke people) */
+    @media (prefers-reduced-motion: reduce){
+      * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="bg"></canvas>
+  <div class="vhs"></div>
+  <div class="noise"></div>
+
+  <header>
+    <div class="badge" id="counter">訪問者番号: 計測不能</div>
+    <div class="marquee"><div id="marq">🚨 田中太郎のあまりにも長過ぎるホームページへようこそ！ ここは情報が多いのではなく “情報っぽい何か” が多いです。 🚨</div></div>
+    <div class="badge" id="clock">時刻: --:--:--</div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1 id="title">田中太郎のあまりにも長過ぎるホームページ</h1>
+      <p>
+        ここは、<b>意味不明なアニメーション</b>、<b>意味不明な画像</b>、<b>最悪なUI/UX</b>、<b>謎のラッキービジター広告</b>が
+        “奇跡の同居” をしてしまったページです。<br>
+        なお、合理性は入場禁止です。
+      </p>
+      <div class="sub">
+        <button class="btn" id="btnChaos">カオスを増やす（危険）</button>
+        <button class="btn" id="btnConfetti">脳内紙吹雪を散らす</button>
+        <button class="btn" id="btnTeleport">スクロール位置を勝手に変える</button>
+        <button class="btn" id="btnSummon">謎の警告を召喚する</button>
+      </div>
+    </div>
+
+    <section>
+      <h2>プロフィール（不確定）</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="label">自己紹介（長い）</div>
+          <div class="content" id="bio">
+            田中太郎です。好きなものは「クリックしたくなるボタン」と「クリックしたら後悔するボタン」です。<br>
+            特技は、ページを開いた瞬間に<b>CPUファンを回転寿司</b>にすることです。<br>
+            夢は、ブラウザの戻るボタンを<b>哲学</b>にすることです。
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="label">ステータス（嘘）</div>
+          <div class="content" id="stats"></div>
+        </div>
+
+        <div class="card wide">
+          <div class="label">意味不明な画像（意味不明）</div>
+          <div class="imgRow" id="imgRow"></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>最悪なUI/UX 体験コーナー</h2>
+      <div class="grid">
+        <div class="card small">
+          <div class="label">フォーム（優しさゼロ）</div>
+          <div class="content">
+            <div class="badForm">
+              <input id="name" type="text" placeholder="ここに名前(必須)と書いてあるが必須ではない" />
+              <button class="btn" id="btnSubmit">送信（送信しない）</button>
+            </div>
+            <div style="margin-top:10px;opacity:.9" id="formMsg">※このフォームはあなたの心を試します。</div>
+          </div>
+        </div>
+
+        <div class="card small">
+          <div class="label">意味不明スライダー（逆方向）</div>
+          <div class="content">
+            <input id="slider" type="range" min="0" max="100" value="50" style="width:100%; transform: rotate(180deg);" />
+            <div style="margin-top:8px" id="sliderMsg">快適度: 50%</div>
+            <div style="margin-top:8px; font-size:12px; opacity:.8;">
+              ※右に動かすほど不快になります（なぜ？）
+            </div>
+          </div>
+        </div>
+
+        <div class="card small">
+          <div class="label">リンク（罠）</div>
+          <div class="content">
+            <a href="#"
+               id="trapLink"
+               style="color:var(--warn);font-weight:900;text-decoration:underline;letter-spacing:.06em">
+              クリックで“普通の説明”が出ます
+            </a>
+            <div style="margin-top:10px; opacity:.9" id="trapMsg">※普通とは何か。</div>
+          </div>
+        </div>
+
+        <div class="card wide">
+          <div class="label">田中太郎の超長文（スクロール地獄）</div>
+          <div class="content" id="longText"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      © 田中太郎（概念） / このサイトは常識を持ち込むと発火します
+    </footer>
+  </main>
+
+  <!-- Lucky Visitor Ad -->
+  <aside class="ad" id="ad">
+    <div class="adHead">
+      <div>🎉 ラッキービジター速報</div>
+      <div style="opacity:.9;font-family:DotGothic16,monospace" id="adTimer">00:09</div>
+    </div>
+    <div class="adBody">
+      あなたは本日 <b style="color:var(--warn)">第<span id="luckyNum">???</span>番目</b> のラッキービジターです。<br>
+      <div class="big">“田中太郎ポイント” +<span id="pts">9999</span></div>
+      いますぐ受け取らないと、ポイントが<b style="color:var(--blood)">概念化</b>します。
+    </div>
+    <div class="adActions">
+      <button id="btnClaim">受け取る（受け取れない）</button>
+      <button id="btnCloseAd">閉じる（閉じない）</button>
+    </div>
+  </aside>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modalBox">
+      <header>
+        <div class="badge">⚠️ 警告: 田中太郎システム</div>
+        <div class="badge" id="modalBadge">CODE: ???</div>
+      </header>
+      <div class="body" id="modalBody"></div>
+      <div class="actions">
+        <button class="btn" id="btnOk">わかった（わかってない）</button>
+        <button class="btn" id="btnNo">拒否（拒否できない）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GSAP + Three.js -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <script>
+    // =========================
+    //  Utility
+    // =========================
+    const $ = (s) => document.querySelector(s);
+    const rand = (a,b) => Math.random()*(b-a)+a;
+    const randi = (a,b) => Math.floor(rand(a,b+1));
+    const pick = (arr) => arr[Math.floor(Math.random()*arr.length)];
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+    // Simple deterministic-ish visitor number
+    const seed = (Date.now() ^ (navigator.userAgent.length * 99991)) >>> 0;
+
+    // =========================
+    //  Header clock + visitor
+    // =========================
+    const counter = $("#counter");
+    const clock = $("#clock");
+    const visitorNum = (seed % 999999) + 1;
+    counter.textContent = `訪問者番号: ${visitorNum.toLocaleString()}`;
+
+    function tickClock(){
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2,"0");
+      const mm = String(d.getMinutes()).padStart(2,"0");
+      const ss = String(d.getSeconds()).padStart(2,"0");
+      clock.textContent = `時刻: ${hh}:${mm}:${ss}`;
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    // Marquee animation (GSAP)
+    const marq = $("#marq");
+    function runMarquee(){
+      const w = marq.offsetWidth;
+      const parentW = marq.parentElement.offsetWidth;
+      gsap.killTweensOf(marq);
+      gsap.set(marq, { x: parentW });
+      gsap.to(marq, {
+        x: -w - 40,
+        duration: clamp((w + parentW) / 120, 10, 28),
+        ease: "none",
+        repeat: -1
+      });
+    }
+    window.addEventListener("resize", runMarquee);
+    runMarquee();
+
+    // =========================
+    //  Three.js Background (Canvas)
+    // =========================
+    const canvas = $("#bg");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
+    camera.position.set(0, 0, 6);
+
+    const lightA = new THREE.PointLight(0xff00cc, 2.2, 50);
+    lightA.position.set(3, 2, 6);
+    scene.add(lightA);
+
+    const lightB = new THREE.PointLight(0x00ffcc, 2.2, 50);
+    lightB.position.set(-3, -2, 6);
+    scene.add(lightB);
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.2);
+    scene.add(ambient);
+
+    // A "chaos core": torus knot + many floating sprites
+    const geo = new THREE.TorusKnotGeometry(1.05, 0.34, 180, 24);
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.25,
+      metalness: 0.9,
+      emissive: 0x110011,
+      emissiveIntensity: 0.6
+    });
+    const core = new THREE.Mesh(geo, mat);
+    scene.add(core);
+
+    // Particle-like cubes
+    const swarm = new THREE.Group();
+    scene.add(swarm);
+    const cubeGeo = new THREE.BoxGeometry(0.12, 0.12, 0.12);
+
+    function makeCube(){
+      const m = new THREE.MeshStandardMaterial({
+        color: new THREE.Color().setHSL(Math.random(), 0.95, 0.55),
+        roughness: rand(0.05,0.8),
+        metalness: rand(0.2,1)
+      });
+      const c = new THREE.Mesh(cubeGeo, m);
+      c.position.set(rand(-4,4), rand(-3,3), rand(-2,2));
+      c.rotation.set(rand(0,Math.PI), rand(0,Math.PI), rand(0,Math.PI));
+      c.userData.spin = new THREE.Vector3(rand(-1,1), rand(-1,1), rand(-1,1)).multiplyScalar(rand(0.002,0.01));
+      c.userData.bob = rand(0, Math.PI*2);
+      c.userData.bobSpd = rand(0.006, 0.02);
+      return c;
+    }
+    for(let i=0;i<120;i++) swarm.add(makeCube());
+
+    function resize3(){
+      const w = innerWidth;
+      const h = innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resize3);
+    resize3();
+
+    let mouseX = 0, mouseY = 0;
+    window.addEventListener("pointermove", (e)=>{
+      mouseX = (e.clientX / innerWidth) * 2 - 1;
+      mouseY = -((e.clientY / innerHeight) * 2 - 1);
+    }, { passive: true });
+
+    let t = 0;
+    function animate(){
+      t += 0.01;
+
+      // Core motion
+      core.rotation.x += 0.006 + mouseY * 0.002;
+      core.rotation.y += 0.008 + mouseX * 0.002;
+
+      // Swarm bob + spin
+      swarm.children.forEach((c, idx)=>{
+        c.rotation.x += c.userData.spin.x;
+        c.rotation.y += c.userData.spin.y;
+        c.rotation.z += c.userData.spin.z;
+        c.userData.bob += c.userData.bobSpd;
+        c.position.y += Math.sin(c.userData.bob + idx) * 0.0009;
+      });
+
+      // Camera drift
+      camera.position.x = Math.sin(t*0.6) * 0.15 + mouseX * 0.25;
+      camera.position.y = Math.cos(t*0.55) * 0.12 + mouseY * 0.25;
+      camera.lookAt(0,0,0);
+
+      // Light wobble
+      lightA.position.x = 3 + Math.sin(t*1.3) * 1.1;
+      lightA.position.y = 2 + Math.cos(t*1.1) * 1.1;
+      lightB.position.x = -3 + Math.cos(t*1.2) * 1.1;
+      lightB.position.y = -2 + Math.sin(t*1.4) * 1.1;
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // =========================
+    //  Meaningless images
+    // =========================
+    const imgRow = $("#imgRow");
+    for(let i=0;i<7;i++){
+      const d = document.createElement("div");
+      d.className = "mysteryImg";
+      d.style.transform = `rotate(${rand(-6,6)}deg)`;
+      d.style.filter = `hue-rotate(${randi(0,360)}deg) saturate(${rand(1,2)})`;
+      imgRow.appendChild(d);
+
+      // micro-animation
+      gsap.to(d, {
+        y: rand(-10, 10),
+        x: rand(-8, 8),
+        rotation: `+=${rand(-12,12)}`,
+        duration: rand(2.4, 6),
+        yoyo: true,
+        repeat: -1,
+        ease: "sine.inOut"
+      });
+    }
+
+    // =========================
+    //  Stats (random nonsense)
+    // =========================
+    const stats = $("#stats");
+    function regenStats(){
+      const lines = [
+        `HP: ${randi(1,9999)}（なぜ？）`,
+        `MP: ${randi(1,9999)}（脳みそ）`,
+        `回避率: ${randi(1,99)}%（現実から）`,
+        `好感度: ${randi(-20,120)}（範囲外）`,
+        `読込時間: ${randi(0,999)}ms（嘘）`,
+        `SEO: ${pick(["神", "地獄", "不明", "宇宙", "概念"])}`
+      ];
+      stats.innerHTML = lines.map(x => `・${x}`).join("<br>");
+    }
+    regenStats();
+    setInterval(regenStats, 3800);
+
+    // =========================
+    //  Long text generator (absurd)
+    // =========================
+    const longText = $("#longText");
+    const weirdPhrases = [
+      "田中太郎は考えた。考えた結果、考えるのをやめた。",
+      "この段落は情報を含みそうな顔をしているが、実際は顔だけである。",
+      "あなたがスクロールしている間にも、田中太郎ポイントは“概念化”している。",
+      "ここに書かれた文章は、読み終えると記憶から自動で消える（仕様）。",
+      "ページの下に行くほど、上に戻りたくなる。これがUXの極み。",
+      "注意：このサイトは“意味”を検出すると回避行動を取ります。",
+      "スクロールは自由だ。だが自由には責任が伴う（戻るボタン）。"
+    ];
+    let blob = "";
+    for(let i=0;i<60;i++){
+      blob += `【第${i+1}段落】${pick(weirdPhrases)}<br>`;
+      if(i % 7 === 0) blob += `<span style="color:var(--warn);font-weight:900">— 広告の気配 —</span><br>`;
+      if(i % 11 === 0) blob += `<span style="color:var(--toxic);font-family:DotGothic16,monospace">SYSTEM: TANAKA_TARO_PROTOCOL_${randi(100,999)}</span><br>`;
+      if(i % 13 === 0) blob += `<span style="color:var(--hot);font-weight:900">重要：重要っぽいが重要ではない。</span><br>`;
+      blob += "<br>";
+    }
+    longText.innerHTML = blob;
+
+    // =========================
+    //  Cursor trails (GSAP)
+    // =========================
+    const trails = [];
+    const TRAIL_COUNT = 18;
+    for(let i=0;i<TRAIL_COUNT;i++){
+      const t = document.createElement("div");
+      t.className = "trail";
+      t.style.opacity = String(0.9 - i*(0.9/TRAIL_COUNT));
+      t.style.filter = `hue-rotate(${i*18}deg)`;
+      document.body.appendChild(t);
+      trails.push({ el: t, x: innerWidth/2, y: innerHeight/2 });
+    }
+
+    let pointer = { x: innerWidth/2, y: innerHeight/2 };
+    window.addEventListener("pointermove", (e)=>{
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    }, { passive: true });
+
+    gsap.ticker.add(()=>{
+      let x = pointer.x, y = pointer.y;
+      trails.forEach((t, i)=>{
+        t.x += (x - t.x) * (0.18 - i*0.006);
+        t.y += (y - t.y) * (0.18 - i*0.006);
+        t.el.style.transform = `translate(${t.x-6}px, ${t.y-6}px) scale(${1.0 + i*0.02})`;
+        x = t.x; y = t.y;
+      });
+    });
+
+    // =========================
+    //  Buttons: chaos controls
+    // =========================
+    const title = $("#title");
+    const bio = $("#bio");
+    const btnChaos = $("#btnChaos");
+    const btnConfetti = $("#btnConfetti");
+    const btnTeleport = $("#btnTeleport");
+    const btnSummon = $("#btnSummon");
+
+    // Title glitch
+    function titleGlitch(){
+      gsap.fromTo(title,
+        { x: -2, textShadow: "2px 0 rgba(255,0,204,.8), -2px 0 rgba(0,255,204,.7), 0 0 20px rgba(255,255,255,.15)" },
+        { x: 2, duration: 0.08, repeat: 9, yoyo: true, ease: "steps(2)" }
+      );
+      // Swap title text randomly
+      const variants = [
+        "田中太郎のあまりにも長過ぎるホームページ",
+        "田中太郎のホームページ（概念）",
+        "田中太郎.exe が応答しました",
+        "Welcome to TARO TANAKA (???)",
+        "田中太郎の“長すぎて”逆に短いページ"
+      ];
+      title.textContent = pick(variants);
+    }
+
+    // “Confetti” (but cursed)
+    function confetti(){
+      const N = 60;
+      for(let i=0;i<N;i++){
+        const p = document.createElement("div");
+        p.style.position = "fixed";
+        p.style.left = randi(0, innerWidth) + "px";
+        p.style.top = "-20px";
+        p.style.width = randi(6, 16) + "px";
+        p.style.height = randi(6, 16) + "px";
+        p.style.borderRadius = randi(2, 12) + "px";
+        p.style.zIndex = 11;
+        p.style.background = `hsl(${randi(0,360)} 95% 60%)`;
+        p.style.boxShadow = "0 12px 30px rgba(0,0,0,.35)";
+        p.style.mixBlendMode = "screen";
+        document.body.appendChild(p);
+
+        gsap.to(p, {
+          y: innerHeight + 40,
+          x: "+=" + randi(-180, 180),
+          rotation: randi(-720, 720),
+          duration: rand(1.2, 2.8),
+          ease: "power2.in",
+          onComplete: ()=> p.remove()
+        });
+      }
+    }
+
+    function teleportScroll(){
+      const y = randi(0, document.body.scrollHeight - innerHeight);
+      window.scrollTo({ top: y, behavior: "smooth" });
+      showModal(
+        `スクロール位置が勝手に変わりました。<br>
+         これは<b>田中太郎の親切心</b>です（嘘）。<br>
+         参考: <code>window.scrollTo({ top: ??? })</code>`,
+        "SCROLL-TELEPORT"
+      );
+    }
+
+    // Increase chaos mode: speed up everything, add more cubes, random UI shakes
+    let chaosLevel = 0;
+    function increaseChaos(){
+      chaosLevel = clamp(chaosLevel + 1, 0, 6);
+
+      // Add more cubes
+      const add = 20 + chaosLevel * 10;
+      for(let i=0;i<add;i++) swarm.add(makeCube());
+
+      // Shake body (yes, cursed)
+      gsap.fromTo(document.body,
+        { filter: "hue-rotate(0deg) saturate(1)" },
+        { filter: `hue-rotate(${randi(30,160)}deg) saturate(${1 + chaosLevel*0.2})`, duration: 0.35, yoyo: true, repeat: 1 }
+      );
+
+      titleGlitch();
+      confetti();
+
+      showModal(
+        `カオスレベルが <b>${chaosLevel}</b> になりました。<br>
+         背景のキューブが増殖し、あなたの精神に軽い遅延が発生します。<br>
+         <span style="color:var(--warn);font-weight:900">※これは演出であり、実際の精神遅延はあなたの責任です。</span>`,
+        "CHAOS-UP"
+      );
+    }
+
+    btnChaos.addEventListener("click", increaseChaos);
+    btnConfetti.addEventListener("click", ()=>{ titleGlitch(); confetti(); });
+    btnTeleport.addEventListener("click", teleportScroll);
+    btnSummon.addEventListener("click", ()=>{
+      showModal(
+        `【警告】田中太郎システムがあなたのクリックを検知しました。<br>
+         あなたの<b>クリック回数</b>は統計的に“それっぽい”です。<br>
+         対処: 深呼吸、または戻るボタン（効かない）`,
+        "TARO-WARN"
+      );
+    });
+
+    // Bio wobble
+    gsap.to(bio, { rotate: 0.6, yoyo: true, repeat: -1, duration: 2.8, ease: "sine.inOut" });
+    gsap.to(".hero", { y: -4, yoyo: true, repeat: -1, duration: 4.2, ease: "sine.inOut" });
+
+    // =========================
+    //  Worst UX interactions
+    // =========================
+    const slider = $("#slider");
+    const sliderMsg = $("#sliderMsg");
+    slider.addEventListener("input", ()=>{
+      // reverse meaning
+      const v = Number(slider.value);
+      const discomfort = v;
+      const comfort = 100 - discomfort;
+      sliderMsg.textContent = `快適度: ${comfort}%`;
+      // intensify background with value
+      document.body.style.filter = `hue-rotate(${(100-comfort)*1.6}deg) saturate(${1 + discomfort/120})`;
+    });
+
+    // Submit button: intentionally doesn't submit; instead moves around
+    const btnSubmit = $("#btnSubmit");
+    const name = $("#name");
+    const formMsg = $("#formMsg");
+    btnSubmit.addEventListener("mouseenter", ()=>{
+      // run away a bit
+      gsap.to(btnSubmit, { x: randi(-80,80), y: randi(-16,16), duration: 0.25, ease: "power2.out" });
+    });
+    btnSubmit.addEventListener("click", ()=>{
+      const n = name.value.trim() || "名無しの勇者";
+      formMsg.innerHTML = `送信しました（してません）。<b>${n}</b> の心は受理されました（されてません）。`;
+      showModal(
+        `フォーム送信を試みました。結果: <b>未確定</b>。<br>
+         ヒント: 送信とは、心の状態である。<br>
+         （あなたの入力: <code>${escapeHtml(n).slice(0,40)}</code>）`,
+        "FORM-NOPE"
+      );
+      confetti();
+    });
+
+    // Trap link: hijacks and spawns modal + scroll jitter
+    const trapLink = $("#trapLink");
+    const trapMsg = $("#trapMsg");
+    trapLink.addEventListener("click", (e)=>{
+      e.preventDefault();
+      trapMsg.textContent = pick([
+        "普通の説明：普通とは、普通に存在しない。",
+        "普通の説明：これは説明ではなく、圧です。",
+        "普通の説明：田中太郎は普通を未実装です。",
+        "普通の説明：リンクは踏むものではなく、踏まれるもの。"
+      ]);
+      gsap.fromTo(trapLink, { rotation: -2 }, { rotation: 2, duration: 0.08, repeat: 12, yoyo: true, ease: "steps(2)" });
+      showModal(
+        `リンクをクリックしましたね？<br>
+         あなたは“普通の説明”を求めましたが、ここは<b>田中太郎の領域</b>です。<br>
+         つまり、普通は<b>出禁</b>です。`,
+        "LINK-TRAP"
+      );
+      // micro scroll shake
+      const now = window.scrollY;
+      window.scrollTo({ top: now + randi(-80,80), behavior: "smooth" });
+    });
+
+    // =========================
+    //  Lucky visitor ad (annoying but safe)
+    // =========================
+    const ad = $("#ad");
+    const luckyNum = $("#luckyNum");
+    const pts = $("#pts");
+    const adTimer = $("#adTimer");
+    const btnClaim = $("#btnClaim");
+    const btnCloseAd = $("#btnCloseAd");
+
+    luckyNum.textContent = String((visitorNum % 97) + 1); // fake
+    pts.textContent = String(randi(1000, 99999));
+
+    // Timer that never really helps
+    let adSec = 9;
+    setInterval(()=>{
+      adSec--;
+      if(adSec < 0){
+        adSec = randi(6, 12); // resets (evil)
+        pts.textContent = String(randi(1000, 99999));
+        luckyNum.textContent = String((visitorNum + randi(1,999)) % 9999);
+      }
+      adTimer.textContent = `00:${String(adSec).padStart(2,"0")}`;
+    }, 1000);
+
+    // “Close” button dodges
+    btnCloseAd.addEventListener("mouseenter", ()=>{
+      const dx = randi(-120, 120);
+      const dy = randi(-80, 80);
+      gsap.to(ad, { x: dx, y: dy, duration: 0.2, ease: "power2.out" });
+    });
+
+    btnCloseAd.addEventListener("click", ()=>{
+      // It "closes" by moving elsewhere
+      gsap.to(ad, { x: randi(-200,200), y: randi(-200,200), duration: 0.35, ease:"elastic.out(1,0.5)" });
+      showModal(
+        `広告を閉じようとしました。<br>
+         結果: <b>閉じてません</b>。位置が変わっただけです。<br>
+         田中太郎広告は、あなたの心のスキマに移住します。`,
+        "AD-IMMORTAL"
+      );
+    });
+
+    btnClaim.addEventListener("click", ()=>{
+      showModal(
+        `受け取り処理を開始します…<br>
+         <code>GET /api/tanaka-taro-point?amount=${pts.textContent}</code><br><br>
+         ……失敗しました。理由: <b>田中太郎が寝ている</b>。`,
+        "CLAIM-FAIL"
+      );
+      confetti();
+      // Make ad pulse
+      gsap.fromTo(ad, { scale: 1 }, { scale: 1.04, duration: 0.18, yoyo: true, repeat: 3, ease: "power2.inOut" });
+    });
+
+    // Periodically slide ad in/out like a haunted object
+    gsap.to(ad, { y: -8, yoyo: true, repeat: -1, duration: 1.8, ease: "sine.inOut" });
+
+    // =========================
+    //  Modal system
+    // =========================
+    const modal = $("#modal");
+    const modalBody = $("#modalBody");
+    const modalBadge = $("#modalBadge");
+    const btnOk = $("#btnOk");
+    const btnNo = $("#btnNo");
+
+    function showModal(html, code){
+      modalBody.innerHTML = html;
+      modalBadge.textContent = `CODE: ${code || "TARO"}`;
+      modal.classList.add("on");
+
+      // GSAP entrance
+      const box = modal.querySelector(".modalBox");
+      gsap.fromTo(box, { y: 30, scale: 0.98, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.28, ease: "power2.out" });
+
+      // Tiny vhs flicker
+      gsap.fromTo(".vhs", { opacity: 0.18 }, { opacity: 0.45, duration: 0.12, yoyo: true, repeat: 3 });
+    }
+
+    function closeModal(){
+      modal.classList.remove("on");
+    }
+
+    btnOk.addEventListener("click", closeModal);
+    btnNo.addEventListener("mouseenter", ()=>{
+      // "No" button runs away inside modal
+      gsap.to(btnNo, { x: randi(-120,120), y: randi(-30,30), duration: 0.18, ease:"power2.out" });
+    });
+    btnNo.addEventListener("click", ()=>{
+      // refusal denied
+      showModal(
+        `拒否を試みました。<br>
+         しかし田中太郎システムは<b>拒否権を未実装</b>です。<br>
+         対処: <b>わかった（わかってない）</b> を押してください。`,
+        "NO-DENIED"
+      );
+    });
+
+    // Click backdrop closes (but sometimes reopens because cursed)
+    modal.addEventListener("click", (e)=>{
+      if(e.target === modal){
+        closeModal();
+        if(Math.random() < 0.22){
+          setTimeout(()=> showModal("閉じたはずのモーダルが戻ってきました。<br>田中太郎はしつこい。", "RETURN"), 240);
+        }
+      }
+    });
+
+    // Escape key closes (mostly)
+    window.addEventListener("keydown", (e)=>{
+      if(e.key === "Escape"){
+        closeModal();
+      }
+    });
+
+    // Startup modal once
+    setTimeout(()=>{
+      showModal(
+        `ようこそ。ここは<b>田中太郎のあまりにも長過ぎるホームページ</b>。<br>
+         これはジョークサイトです（安心して）。<br><br>
+         操作のコツ：<b>期待しない</b>。`,
+        "WELCOME"
+      );
+    }, 650);
+
+    // =========================
+    //  Extra: random micro-chaos
+    // =========================
+    // Occasionally nudge the ad, title, and stats slightly
+    setInterval(()=>{
+      if(modal.classList.contains("on")) return;
+      if(Math.random() < 0.35){
+        titleGlitch();
+      }
+      if(Math.random() < 0.25){
+        gsap.to("#stats", { x: randi(-8,8), y: randi(-4,4), duration: 0.18, yoyo: true, repeat: 1 });
+      }
+      if(Math.random() < 0.18){
+        gsap.to(ad, { x: randi(-40,40), y: randi(-40,40), duration: 0.28, ease:"power2.out" });
+      }
+    }, 2400);
+
+    function escapeHtml(s){
+      return s.replace(/[&<>"']/g, (c)=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[c]));
+    }
+  </script>
+</body>
+</html>
